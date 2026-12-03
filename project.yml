@@ -1,0 +1,111 @@
+name: Manako
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Manako:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: Resources/Assets.xcassets
+      - path: Resources/Models/ComicTextDetector.mlpackage
+      - path: Resources/Models/MangaInpainter.mlpackage
+      - path: Resources/Models/MangaOCREncoder.mlpackage
+      - path: Resources/Models/MangaOCRDecoder.mlpackage
+      - path: Resources/Models/MangaOCRVocab.txt
+      - path: Resources/Models/KoreanOCR.mlpackage
+      - path: Resources/Models/KoreanOCRVocab.txt
+        buildPhase: resources
+      - path: Resources/Fonts
+        type: folder
+        buildPhase: resources
+      - path: Resources/BundledSources
+        type: folder
+        buildPhase: resources
+      # Embedded JDK image: must land at <App>.app/lib (java.home on static iOS HotSpot)
+      - path: Vendor/JVMRuntime/lib
+        type: folder
+        buildPhase: resources
+      - path: Vendor/JVMRuntime/java
+        type: folder
+        buildPhase: resources
+    # Merged with the generated Info.plist. ProMotion: without this key CADisplayLink and Core Animation
+    # (SwiftUI animations included) are capped at 60 Hz on iPhone.
+    info:
+      path: Resources/Info.plist
+      properties:
+        CADisableMinimumFrameDurationOnPhone: true
+        UIBackgroundModes: [fetch, processing]
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(PRODUCT_BUNDLE_IDENTIFIER).library-refresh
+          - $(PRODUCT_BUNDLE_IDENTIFIER).downloads
+    # Team and app ID come from Config/Local.xcconfig (see Config/Local.example.xcconfig).
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    entitlements:
+      path: Manako.entitlements
+      properties:
+        com.apple.developer.kernel.increased-memory-limit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANAKO_BUNDLE_ID)
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Manako
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Unlock Manako with Face ID."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save reader pages to your photo library."
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        ENABLE_PREVIEWS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_NAME: Manako
+        # HotSpot resolves JNI symbols with dlopen(NULL, RTLD_FIRST): all code must be in the main binary.
+        ENABLE_DEBUG_DYLIB: NO
+        DEAD_CODE_STRIPPING: NO
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/JVM/Manako-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Vendor/jni-include", "$(SRCROOT)/Vendor/jni-include/ios"]
+        "OTHER_LDFLAGS[sdk=iphoneos*]":
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libjvm.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libjava.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libjimage.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libnio.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libnet.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libzip.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libverify.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libextnet.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libmanagement.a
+          - -force_load
+          - $(SRCROOT)/Vendor/jvm-static-libs/libmanagement_ext.a
+          - $(SRCROOT)/Vendor/jvm-static-libs/libffi.a
+          - -lz
+          - -lc++
+          - -framework
+          - Security
+          - -framework
+          - SystemConfiguration
+          - -framework
+          - JavaScriptCore

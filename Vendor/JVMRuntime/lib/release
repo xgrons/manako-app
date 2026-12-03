@@ -1,0 +1,7 @@
+SOURCE=".:git:c13417aa36f8"
+IMPLEMENTOR="N/A"
+JAVA_VERSION_DATE="2027-03-23"
+JAVA_RUNTIME_VERSION="28-internal-adhoc.builder__.openjdk-mobile"
+OS_NAME=""
+OS_ARCH="aarch64"
+LIBC="default"

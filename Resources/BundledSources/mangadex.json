@@ -1,0 +1,10 @@
+{
+  "id": "dev.hitomi.mangadex",
+  "name": "MangaDex (demo)",
+  "lang": "en",
+  "version": "1.0.2",
+  "baseUrl": "https://mangadex.org",
+  "icon": "https://mangadex.org/favicon.ico",
+  "nsfw": false,
+  "script": "mangadex.js"
+}

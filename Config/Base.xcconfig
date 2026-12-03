@@ -1,0 +1,4 @@
+// Signing and app ID. Set yours in Config/Local.xcconfig (not in git): copy Local.example.xcconfig.
+DEVELOPMENT_TEAM =
+MANAKO_BUNDLE_ID = com.example.manako
+#include? "Local.xcconfig"

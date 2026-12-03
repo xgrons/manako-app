@@ -1,0 +1,5 @@
+// Copy to Config/Local.xcconfig and fill in. That file is ignored by git.
+DEVELOPMENT_TEAM = ABCDE12345
+MANAKO_BUNDLE_ID = com.yourname.manako
+// Only for Tools/resign.sh: your iPhone (xcrun devicectl list devices)
+MANAKO_UDID = 00008140-0000000000000000
